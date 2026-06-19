@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+* { -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: #eef1f6;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+@keyframes fade { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+@keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .001ms !important } }
+/* 설정: 모션 줄이기 */
+html[data-motion="0"] *, html[data-motion="0"] ::before, html[data-motion="0"] ::after { animation: none !important; transition-duration: .001ms !important }
+/* 설정: 고대비 (사용 중인 Tailwind 회색 단계를 더 진하게) */
+html[data-contrast="1"] .text-slate-300 { color: #64748b !important }
+html[data-contrast="1"] .text-slate-400 { color: #475569 !important }
+html[data-contrast="1"] .text-slate-500 { color: #334155 !important }
+html[data-contrast="1"] .border-slate-100 { border-color: #cbd5e1 !important }
+
