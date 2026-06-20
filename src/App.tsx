@@ -7,11 +7,10 @@ import { speak, track, loadSettings, saveSettings, applySettings, getEvents, cle
 const BRAND = '#1B5CFF'
 
 /* ---------- icons ---------- */
-const Stack = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 21 7.5 12 12 3 7.5 12 3Z" /><path d="M3 12l9 4.5L21 12" /><path d="M3 16.5 12 21l9-4.5" /></svg>
-const Chip = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="7" width="10" height="10" rx="2" /><rect x="4.5" y="4.5" width="15" height="15" rx="3.5" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></svg>
-const Note = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
-const Calc = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5" /><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" /></svg>
-const Disk = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3h11l3 3v15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M8 3v5h7V3M8 21v-6h8v6" /></svg>
+const Trash = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6" /><path d="M18.5 6l-1 13a2 2 0 0 1-2 1.8H8.5a2 2 0 0 1-2-1.8L5.5 6" /><path d="M10 10.5v6M14 10.5v6" /></svg>
+const Link = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" /></svg>
+const Folder = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.2h9A1.5 1.5 0 0 1 21 9.7v8.8A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5V7.5Z" /></svg>
+const Clip = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="8" y="2.5" width="8" height="4" rx="1.3" /><path d="M16 4.5h2A1.5 1.5 0 0 1 19.5 6v13A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5h2" /><path d="M8.5 11h7M8.5 15h4.5" /></svg>
 
 /* ---------- data ---------- */
 const STEPS = ['상황 제시', '직관 형성', '구조 시각화', '용어 매핑', '시험 연결']
@@ -27,83 +26,44 @@ type Concept = {
   recap?: string
 }
 
-const MEM: Concept = {
-  id: 'mem', title: '기억장치 계층', sub: '창고·서랍·메모지로 이해', tint: '#eef2ff', icon: <Stack />, done: true, ready: true,
-  situation: {
-    lead: '자주 쓰는 물건은 <b>손 가까이</b>, 가끔 쓰는 건 <b>서랍</b>, 거의 안 쓰는 건 <b>창고</b>에 둬요. 가까울수록 <b>빨리</b> 꺼내지만 둘 자리는 <b>좁아요.</b>',
-    note: '컴퓨터의 기억장치도 똑같이 움직여요. 이 그림을 머릿속에 담아두세요.',
-  },
-  intuition: {
-    q: '가장 자주, 가장 빨리 꺼내 써야 하는 물건은 어디에 둘까요?',
-    options: [{ t: '멀리 있는 창고' }, { t: '책상 서랍 안' }, { t: '바로 손에 쥔 메모지', correct: true }],
-    reward: '맞아요! 빨리 쓰려면 가까이 둬야죠. 이 직관이 곧 개념의 뼈대가 됩니다.',
-  },
-  structure: {
-    lead: '가까운 순서대로 쌓으면 이런 <b>피라미드</b>가 돼요.',
-    levels: [
-      { label: '손에 쥔 메모지', sub: '가장 빠름·가장 작음' },
-      { label: '책상 위', sub: '빠름' },
-      { label: '책상 서랍', sub: '느림' },
-      { label: '창고', sub: '가장 느림·가장 큼' },
-    ],
-    cap: '위로 갈수록 빠르고·작고·비쌈 · 아래로 갈수록 느리고·크고·쌈',
-  },
-  mapping: {
-    lead: '직관 라벨에 <b>진짜 용어</b>를 붙여 보세요. (용어를 탭하고, 칸을 탭)',
-    pairs: [
-      { i: '손에 쥔 메모지', term: '레지스터' },
-      { i: '책상 위', term: '캐시 메모리' },
-      { i: '책상 서랍', term: '주기억장치(RAM)' },
-      { i: '창고', term: '보조기억장치' },
-    ],
-  },
-  exam: {
-    q: '접근 속도가 가장 빠른 기억장치는?',
-    options: [{ t: '보조기억장치' }, { t: '주기억장치' }, { t: '캐시 메모리' }, { t: '레지스터', correct: true }],
-    right: '정답! 레지스터는 ‘손에 쥔 메모지’ — CPU 안에 있어 가장 빠릅니다.',
-    wrong: '아쉬워요. ‘손에 쥔 메모지 = 레지스터’가 가장 빨랐던 걸 떠올려 봐요.',
-  },
-  recap: 'RAM=휘발성(작업) · ROM=비휘발성. 가까울수록 빠름: 레지스터 > 캐시 > 주기억 > 보조기억',
+const TRASH: Concept = {
+  id: 'trash', title: '휴지통', sub: '집 쓰레기통으로 이해', tint: '#eef2ff', icon: <Trash />, ready: true,
+  situation: { lead: '집 <b>쓰레기통</b>은 버려도 <b>다시 꺼낼 수</b> 있어요. 단, <b>비우기</b> 전까지만요. 또 너무 큰 물건이나 남의 집(USB·네트워크) 물건은 통을 <b>안 거치고</b> 바로 사라져요.', note: '컴퓨터의 휴지통도 똑같아요 — 지운 파일을 잠깐 담아두고 되살릴 수 있어요.' },
+  intuition: { q: '방금 실수로 지운 파일, 어디서 되살릴 수 있을까요?', options: [{ t: '다시 만들어야 한다' }, { t: '휴지통에서 복원한다', correct: true }, { t: '영영 사라졌다' }], reward: '맞아요! 일반 삭제한 파일은 휴지통에 담겨 있어 되살릴 수 있어요.' },
+  structure: { lead: '삭제부터 완전히 사라지기까지, 흐름은 이래요.', levels: [{ label: '지우면 가는 곳', sub: '임시 보관' }, { label: '되살리기', sub: '다시 꺼냄' }, { label: '영영 버리기', sub: '완전 삭제' }, { label: '바로 없애기', sub: '통 안 거침' }], cap: '일반 삭제는 휴지통行 · USB·네트워크·Shift+Delete는 즉시 완전 삭제' },
+  mapping: { lead: '쉬운 말에 <b>진짜 용어</b>를 붙여 보세요. (용어를 탭하고, 칸을 탭)', pairs: [{ i: '지우면 가는 곳', term: '휴지통' }, { i: '되살리기', term: '복원' }, { i: '영영 버리기', term: '휴지통 비우기' }, { i: '바로 없애기', term: 'Shift+Delete' }] },
+  exam: { q: '삭제했을 때 휴지통에 보관되는 것은?', options: [{ t: 'USB 메모리의 파일' }, { t: 'Shift+Delete로 지운 파일' }, { t: '하드디스크(C:)의 파일을 Delete로 지움', correct: true }, { t: '네트워크 드라이브의 파일' }], right: '정답! 하드디스크 파일을 Delete로 지우면 휴지통에 담겨요(되살리기 가능).', wrong: 'USB·네트워크·Shift+Delete는 통을 안 거치고 바로 사라져요. 하드디스크 일반 삭제만 휴지통行!' },
+  recap: '휴지통=삭제 파일 임시 보관·복원 가능 / USB·네트워크 드라이브·Shift+Delete·용량 초과 = 즉시 완전 삭제',
+}
+const SHORTCUT: Concept = {
+  id: 'shortcut', title: '바로 가기 아이콘', sub: '지름길로 이해', tint: '#eaf2ff', icon: <Link />, ready: true,
+  situation: { lead: '<b>바로 가기</b>는 원본으로 가는 <b>지름길(분신)</b>일 뿐, 원본 그 자체가 아니에요. 그래서 바로 가기를 <b>지워도 원본은 그대로</b> 남아요. 아이콘 왼쪽 아래엔 작은 <b>화살표</b>가 붙어요.', note: '바로 가기는 “원본이 어디 있는지 알려주는 안내판”이라고 생각하면 쉬워요.' },
+  intuition: { q: '바로 가기 아이콘을 삭제하면, 원본 파일은 어떻게 될까요?', options: [{ t: '함께 삭제된다' }, { t: '그대로 남아 있다', correct: true }, { t: '휴지통이 비워진다' }], reward: '맞아요! 바로 가기는 지름길일 뿐이라, 지워도 원본은 멀쩡해요.' },
+  structure: { lead: '바로 가기를 이루는 요소는 이래요.', levels: [{ label: '지름길(분신)', sub: '연결' }, { label: '진짜 파일', sub: '원본' }, { label: '파일 형식', sub: '확장자' }, { label: '표시', sub: '아이콘' }], cap: '바로 가기는 원본을 가리키는 연결 · 삭제해도 원본은 유지' },
+  mapping: { lead: '쉬운 말에 <b>진짜 용어</b>를 붙여 보세요.', pairs: [{ i: '지름길(분신)', term: '바로 가기' }, { i: '진짜 파일', term: '원본' }, { i: '파일 형식', term: '.lnk(확장자)' }, { i: '표시', term: '화살표 표시' }] },
+  exam: { q: '바로 가기 아이콘에 대한 설명으로 옳지 않은 것은?', options: [{ t: '아이콘 왼쪽 아래에 화살표가 있다' }, { t: '확장자는 .lnk이다' }, { t: '하나의 원본에 여러 개를 만들 수 있다' }, { t: '삭제하면 원본도 함께 삭제된다', correct: true }], right: '정답! 그게 틀린 설명이에요 — 바로 가기를 지워도 원본은 그대로예요.', wrong: '다시 봐요. 화살표·.lnk·여러 개 가능은 모두 맞아요. 틀린 건 “원본도 삭제”예요.' },
+  recap: '바로 가기=원본으로 가는 연결(.lnk·화살표) · 삭제해도 원본은 그대로 · 한 원본에 여러 개 가능',
+}
+const FOLDER: Concept = {
+  id: 'folder', title: '파일과 폴더', sub: '서류와 서랍으로 이해', tint: '#eff6ff', icon: <Folder />, ready: true,
+  situation: { lead: '<b>서류 한 장</b>이 <b>파일</b>이라면, 그 서류들을 종류별로 담는 <b>서랍</b>이 <b>폴더</b>예요. 서랍 안에 또 작은 서랍(<b>하위 폴더</b>)을 넣을 수도 있어요.', note: '폴더로 파일을 묶어 정리하면 찾기 쉬워져요.' },
+  intuition: { q: '여러 파일을 종류별로 묶어 정리하려면 무엇에 넣을까요?', options: [{ t: '휴지통' }, { t: '폴더(서랍)', correct: true }, { t: '클립보드' }], reward: '맞아요! 파일을 묶는 서랍이 바로 폴더예요.' },
+  structure: { lead: '파일과 폴더의 관계는 이래요.', levels: [{ label: '서류 한 장', sub: '자료' }, { label: '서류 담는 서랍', sub: '묶음' }, { label: '서랍 속 서랍', sub: '중첩' }], cap: '폴더 안에 파일·폴더를 넣어 정리 · 같은 위치에 같은 이름은 둘 수 없음' },
+  mapping: { lead: '쉬운 말에 <b>진짜 용어</b>를 붙여 보세요.', pairs: [{ i: '서류 한 장', term: '파일' }, { i: '서류 담는 서랍', term: '폴더' }, { i: '서랍 속 서랍', term: '하위 폴더' }] },
+  exam: { q: '한글 Windows의 파일·폴더에 대한 설명으로 옳지 않은 것은?', options: [{ t: '같은 폴더 안에 같은 이름의 폴더 2개를 만들 수 있다', correct: true }, { t: '폴더 안에 하위 폴더를 만들 수 있다' }, { t: '이름에 \\ / : * ? 등은 쓸 수 없다' }, { t: '파일은 자료의 묶음이다' }], right: '정답! 같은 위치엔 같은 이름을 둘 수 없어요 — 그래서 그게 틀린 설명이에요.', wrong: '다시 봐요. 하위 폴더 가능·특수문자 불가·파일=자료 묶음은 모두 맞아요. 틀린 건 “같은 이름 2개”.' },
+  recap: '파일=자료 한 덩어리 · 폴더=파일을 묶는 공간(하위 폴더 가능) · 같은 위치에 같은 이름 X · \\ / : * ? " < > | 사용 불가',
+}
+const CLIPBOARD: Concept = {
+  id: 'clipboard', title: '복사·잘라내기', sub: '잠깐 손에 들기로 이해', tint: '#ecfdf5', icon: <Clip />, ready: true,
+  situation: { lead: '무언가를 옮길 때 <b>잠깐 손에 드는 것</b>이 클립보드예요. <b>복사</b>는 원본을 <b>그대로 두고</b> 사본을 들고, <b>잘라내기</b>는 원본을 <b>들어서 옮겨요.</b> 그리고 <b>붙여넣기</b>로 내려놓아요.', note: '클립보드엔 가장 최근에 복사·잘라낸 것 하나만 들어 있어요.' },
+  intuition: { q: '글자를 복사(Ctrl+C)하면, 원래 글자는 어떻게 될까요?', options: [{ t: '사라진다' }, { t: '그대로 남는다', correct: true }, { t: '휴지통으로 간다' }], reward: '맞아요! 복사는 원본을 그대로 두고 사본만 만들어요. (잘라내기는 원본이 이동!)' },
+  structure: { lead: '복사·잘라내기·붙여넣기의 차이는 이래요.', levels: [{ label: '그대로 두고 사본', sub: 'Ctrl+C' }, { label: '들어서 옮기기', sub: 'Ctrl+X' }, { label: '내려놓기', sub: 'Ctrl+V' }], cap: '복사=원본 유지 · 잘라내기=원본 이동 · 클립보드엔 최근 1개' },
+  mapping: { lead: '쉬운 말에 <b>진짜 용어</b>를 붙여 보세요.', pairs: [{ i: '그대로 두고 사본', term: '복사(Ctrl+C)' }, { i: '들어서 옮기기', term: '잘라내기(Ctrl+X)' }, { i: '내려놓기', term: '붙여넣기(Ctrl+V)' }] },
+  exam: { q: '복사·잘라내기에 대한 설명으로 옳지 않은 것은?', options: [{ t: 'Ctrl+C는 복사다' }, { t: 'Ctrl+X는 잘라내기다' }, { t: '복사를 하면 원본이 사라진다', correct: true }, { t: '붙여넣기는 Ctrl+V다' }], right: '정답! 복사는 원본을 그대로 둬요 — 사라지는 건 잘라내기죠. 그래서 그게 틀린 설명!', wrong: '다시 봐요. 사라지는 건 “잘라내기”예요. 복사는 원본을 그대로 둡니다.' },
+  recap: '복사(Ctrl+C)=원본 유지·사본 / 잘라내기(Ctrl+X)=원본 이동 / 붙여넣기(Ctrl+V) · 클립보드엔 최근 1개만',
 }
 
-const CPU: Concept = {
-  id: 'cpu', title: 'CPU의 구성', sub: '주방 비유로 이해', tint: '#eaf2ff', icon: <Chip />, ready: true,
-  situation: { lead: '주방에서 요리할 땐 역할이 나뉘어요. <b>“이거 해!” 지시하는 셰프</b>, <b>직접 칼질·볶음을 하는 조리사</b>, 재료를 잠깐 올려두는 <b>도마</b>처럼요.', note: '컴퓨터의 두뇌 CPU도 똑같이 세 역할로 나뉘어 일해요.' },
-  intuition: { q: '요리에서 실제로 칼질하고 볶는, 즉 “직접 처리”하는 역할은 누구일까요?', options: [{ t: '지시만 하는 셰프' }, { t: '직접 조리하는 조리사', correct: true }, { t: '재료를 올려둔 도마' }], reward: '맞아요! 실제 처리(계산)를 맡는 역할이 따로 있죠. CPU에선 이게 연산장치예요.' },
-  structure: { lead: 'CPU라는 <b>한 칩</b> 안에 세 가지 역할이 모여 있어요.', levels: [{ label: '셰프 (지시)', sub: '명령' }, { label: '조리사 (처리)', sub: '계산' }, { label: '도마 (임시)', sub: '잠깐 저장' }], cap: '한 칩 안에서 세 역할이 함께 일해요' },
-  mapping: { lead: '역할에 <b>진짜 용어</b>를 붙여 보세요.', pairs: [{ i: '셰프 (지시)', term: '제어장치(CU)' }, { i: '조리사 (처리)', term: '연산장치(ALU)' }, { i: '도마 (임시)', term: '레지스터' }] },
-  exam: { q: '다음 중 CPU(중앙처리장치)의 구성요소가 아닌 것은?', options: [{ t: '제어장치(CU)' }, { t: '연산장치(ALU)' }, { t: '레지스터' }, { t: 'SSD(보조기억장치)', correct: true }], right: '정답! SSD는 보조기억장치라 CPU 구성요소가 아니에요. CPU는 제어·연산·레지스터 셋!', wrong: '다시 봐요. CPU 안엔 ‘셰프·조리사·도마’ = 제어·연산·레지스터만 있어요. SSD는 바깥 창고죠.' },
-  recap: 'CPU = 제어장치(지시) + 연산장치(계산) + 레지스터(임시저장). SSD·RAM은 CPU 구성요소가 아니에요!',
-}
-const REG: Concept = {
-  id: 'reg', title: '레지스터의 종류', sub: '용도별 메모지', tint: '#eff6ff', icon: <Note />, ready: true,
-  situation: { lead: '책상에 용도가 정해진 <b>메모지</b>들이 붙어 있어요. <b>다음 할 일</b>, <b>지금 하는 일</b>, 물건의 <b>위치(번지)</b>, 그 <b>내용</b>을 각각 다른 메모지에 적어둬요.', note: 'CPU 안의 레지스터도 이렇게 각자 정해진 것만 담는 작은 메모지예요.' },
-  intuition: { q: '메모지마다 적는 내용이 정해져 있어요. ‘지금 하는 일’은 어느 메모에 적을까요?', options: [{ t: '다음 할 일 메모' }, { t: '지금 하는 일 메모', correct: true }, { t: '위치(번지) 메모' }], reward: '맞아요! 레지스터도 각자 정해진 것만 담아요. ‘지금 하는 명령’을 담는 건 곧 IR이에요.' },
-  structure: { lead: 'CPU 안에는 용도별 레지스터(메모지)가 따로 있어요.', levels: [{ label: '다음 할 일', sub: '주소' }, { label: '지금 하는 일', sub: '명령' }, { label: '위치(번지)', sub: '주소' }, { label: '내용(데이터)', sub: '데이터' }], cap: '각 레지스터는 정해진 한 가지만 담아요' },
-  mapping: { lead: '메모지에 <b>진짜 레지스터 이름</b>을 붙여 보세요.', pairs: [{ i: '다음 할 일', term: 'PC (다음 주소)' }, { i: '지금 하는 일', term: 'IR (현재 명령)' }, { i: '위치(번지)', term: 'MAR (주소)' }, { i: '내용(데이터)', term: 'MBR (데이터)' }] },
-  exam: { q: '현재 실행 중인 명령어를 저장하는 레지스터는?', options: [{ t: 'PC (프로그램 카운터)' }, { t: 'IR (명령 레지스터)', correct: true }, { t: 'MAR (주소 레지스터)' }, { t: 'MBR (버퍼 레지스터)' }], right: '정답! IR(명령 레지스터)는 ‘지금 하는 일’ 메모 — 현재 명령어를 담아요.', wrong: '다시 봐요. ‘지금 하는 일=현재 명령’은 IR이에요. PC는 ‘다음에 할 일(주소)’.' },
-  recap: 'PC=다음 명령 주소 · IR=현재 명령 · MAR=주소 · MBR=데이터',
-}
-const ALU: Concept = {
-  id: 'alu', title: '연산장치(ALU)', sub: '계산 작업대', tint: '#ecfdf5', icon: <Calc />, ready: true,
-  situation: { lead: '계산 작업대를 떠올려 봐요. <b>더하는 도구</b>, 빼기를 돕는 <b>보수기</b>, 결과를 적는 <b>칠판</b>, 넘침을 알리는 <b>표시등</b>이 있어요.', note: 'CPU의 연산장치(ALU)도 이렇게 계산을 나눠서 처리해요.' },
-  intuition: { q: '계산 결과를 잠깐 적어두는 곳은 어디일까요?', options: [{ t: '더하는 도구' }, { t: '결과를 적는 칠판', correct: true }, { t: '상태 표시등' }], reward: '맞아요! 결과를 잠깐 적는 칠판이 바로 누산기(AC)예요.' },
-  structure: { lead: '연산장치(ALU) 안에는 계산을 나눠 맡는 부품들이 있어요.', levels: [{ label: '더하기 도구', sub: '덧셈' }, { label: '빼기 도우미', sub: '보수' }, { label: '결과 칠판', sub: '결과 저장' }, { label: '상태 표시등', sub: '상태' }], cap: 'ALU가 산술·논리 계산을 직접 처리해요' },
-  mapping: { lead: '도구에 <b>진짜 이름</b>을 붙여 보세요.', pairs: [{ i: '더하기 도구', term: '가산기' }, { i: '빼기 도우미', term: '보수기' }, { i: '결과 칠판', term: '누산기(AC)' }, { i: '상태 표시등', term: '상태 레지스터' }] },
-  exam: { q: '연산 결과를 일시적으로 저장하는 레지스터는?', options: [{ t: '가산기' }, { t: '보수기' }, { t: '누산기(AC)', correct: true }, { t: '상태 레지스터' }], right: '정답! 누산기(AC)가 ‘결과 칠판’ — 연산 결과를 잠깐 저장해요.', wrong: '다시 봐요. 결과를 담는 ‘칠판’은 누산기(AC)예요. 가산기는 덧셈 담당.' },
-  recap: 'ALU = 가산기(덧셈)·보수기(뺄셈)·누산기(AC)(결과 저장)·상태 레지스터',
-}
-const RAM: Concept = {
-  id: 'ram', title: '주기억장치 RAM·ROM', sub: '화이트보드 vs 설명서', tint: '#eef2ff', icon: <Disk />, ready: true,
-  situation: { lead: '<b>화이트보드</b>는 자유롭게 썼다 지웠다 하지만, <b>전원을 끄면 싹 사라져요.</b> 반대로 <b>인쇄된 설명서</b>는 공장에서 박아둬서 <b>꺼도 그대로</b> 남아 있어요.', note: '주기억장치도 이렇게 두 종류예요 — 사라지는 것(RAM)과 남는 것(ROM).' },
-  intuition: { q: '전원을 끄면 안에 든 내용이 모두 사라지는 것은 어느 쪽일까요?', options: [{ t: '인쇄된 설명서 (고정)' }, { t: '자유롭게 쓰는 화이트보드', correct: true }], reward: '맞아요! 자유롭게 쓰는 화이트보드는 끄면 사라져요 = 휘발성. 이게 바로 RAM이에요.' },
-  structure: { lead: '주기억장치는 <b>RAM</b>과 <b>ROM</b>, 두 종류로 나뉘어요.', levels: [{ label: '화이트보드', sub: '끄면 사라짐' }, { label: '인쇄 설명서', sub: '꺼도 남음' }], cap: '끄면 사라짐 = 휘발성 · 꺼도 남음 = 비휘발성' },
-  mapping: { lead: '각각에 <b>진짜 용어</b>를 붙여 보세요.', pairs: [{ i: '화이트보드', term: 'RAM (휘발성)' }, { i: '인쇄 설명서', term: 'ROM (비휘발성)' }] },
-  exam: { q: '전원이 꺼지면 저장된 내용이 모두 사라지는(휘발성) 메모리는?', options: [{ t: 'ROM' }, { t: '하드디스크' }, { t: 'RAM', correct: true }, { t: 'SSD' }], right: '정답! RAM은 휘발성이라 전원을 끄면 사라져요(화이트보드처럼). ROM·HDD·SSD는 꺼도 남아요.', wrong: '다시 봐요. ‘화이트보드 = RAM = 휘발성’이 끄면 사라졌죠. 나머지는 꺼도 남는 것들이에요.' },
-  recap: 'RAM=휘발성·읽고쓰기 자유(작업 공간, DRAM·SRAM) / ROM=비휘발성·읽기 전용(BIOS 저장)',
-}
-
-const CONCEPTS: Concept[] = [MEM, CPU, REG, ALU, RAM]
+const CONCEPTS: Concept[] = [TRASH, SHORTCUT, FOLDER, CLIPBOARD]
 
 /* ---------- helpers ---------- */
 const html = (s: string) => <span dangerouslySetInnerHTML={{ __html: s }} />
@@ -111,7 +71,7 @@ function shuffle<T>(a: T[]): T[] { const b = a.slice(); for (let i = b.length - 
 
 /* ---------- screens ---------- */
 function Home({ onPick }: { onPick: (c: Concept) => void }) {
-  const total = 16, done = CONCEPTS.filter((c) => c.done).length, pct = Math.round((done / total) * 100)
+  const total = CONCEPTS.length, done = CONCEPTS.filter((c) => c.done).length, pct = Math.round((done / total) * 100)
   return (
     <main className="flex-1 overflow-y-auto px-5 pb-10">
       <section className="mt-2 rounded-[26px] p-6 text-white shadow-[0_14px_34px_rgba(27,92,255,0.34)] bg-gradient-to-br from-[#2f6bff] to-[#143fb0]">
@@ -131,7 +91,7 @@ function Home({ onPick }: { onPick: (c: Concept) => void }) {
         ))}
       </section>
       <div className="mt-7 flex items-center justify-between">
-        <div className="text-[13.5px] font-extrabold text-slate-400 tracking-wide">개념 선택 · 1-4 하드웨어</div>
+        <div className="text-[13.5px] font-extrabold text-slate-400 tracking-wide">개념 선택 · 1-1 한글 Windows 기본</div>
         <div className="text-[13px] font-bold" style={{ color: BRAND }}>{done}/{total}</div>
       </div>
       <div className="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: BRAND }} /></div>
@@ -234,63 +194,11 @@ function GenericScene({ c }: { c: Concept }) {
   )
 }
 
-/* 기억장치 계층 — 움직이는 플랫 일러스트 (창고→서랍→메모지, 가까울수록 빠름) */
-function MemScene() {
-  const float = (dur: number, delay: number) => ({ animate: { y: [0, -5, 0] }, transition: { duration: dur, repeat: Infinity, ease: 'easeInOut' as const, delay } })
-  return (
-    <div className="rounded-3xl overflow-hidden border border-slate-100 bg-gradient-to-br from-[#f3f7ff] to-[#e9eefb]">
-      <svg viewBox="0 0 360 196" className="w-full block">
-        <defs>
-          <linearGradient id="wh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#aab6c9" /><stop offset="1" stopColor="#8696ac" /></linearGradient>
-          <linearGradient id="dr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e8d2a6" /><stop offset="1" stopColor="#cdac77" /></linearGradient>
-          <linearGradient id="memo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe781" /><stop offset="1" stopColor="#ffd23e" /></linearGradient>
-          <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#ffd98a" stopOpacity=".9" /><stop offset="1" stopColor="#ffd98a" stopOpacity="0" /></radialGradient>
-          <filter id="sh" x="-30%" y="-30%" width="160%" height="175%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#1b2330" floodOpacity=".16" /></filter>
-        </defs>
-        <text x="40" y="22" fontSize="11" fontWeight="700" fill="#94a3b8">멀다 · 느림</text>
-        <text x="320" y="22" textAnchor="end" fontSize="11" fontWeight="700" fill="#15a05f">가깝다 · 빠름</text>
-        <line x1="44" y1="150" x2="316" y2="150" stroke="#cdd6e6" strokeWidth="2" strokeDasharray="2 7" strokeLinecap="round" />
-        <motion.ellipse cx="285" cy="100" rx="54" ry="48" fill="url(#glow)" animate={{ opacity: [0.3, 0.8, 0.3] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} />
-        {/* 창고 */}
-        <motion.g {...float(3.4, 0)}>
-          <ellipse cx="82" cy="148" rx="33" ry="5" fill="#1b2330" opacity=".08" />
-          <polygon points="52,98 112,98 104,82 60,82" fill="#6f7d92" />
-          <g filter="url(#sh)"><rect x="55" y="98" width="54" height="48" rx="4" fill="url(#wh)" /></g>
-          <rect x="71" y="118" width="22" height="28" rx="2" fill="#5d6b80" />
-          <rect x="71" y="125" width="22" height="2" fill="#7d8ba0" /><rect x="71" y="133" width="22" height="2" fill="#7d8ba0" />
-          <text x="82" y="170" textAnchor="middle" fontSize="12" fontWeight="800" fill="#64748b">창고</text>
-        </motion.g>
-        {/* 서랍 */}
-        <motion.g {...float(3, 0.4)}>
-          <ellipse cx="177" cy="148" rx="33" ry="5" fill="#1b2330" opacity=".09" />
-          <g filter="url(#sh)"><rect x="148" y="92" width="60" height="54" rx="5" fill="url(#dr)" /></g>
-          <rect x="148" y="92" width="60" height="6" rx="3" fill="#efd9b0" />
-          <rect x="156" y="104" width="44" height="11" rx="2.5" fill="#c9a86f" /><rect x="172" y="108" width="12" height="3" rx="1.5" fill="#8a6f3e" />
-          <rect x="156" y="120" width="44" height="11" rx="2.5" fill="#c9a86f" /><rect x="172" y="124" width="12" height="3" rx="1.5" fill="#8a6f3e" />
-          <text x="177" y="170" textAnchor="middle" fontSize="12" fontWeight="800" fill="#8a6f3e">서랍</text>
-        </motion.g>
-        {/* 메모지 */}
-        <motion.g {...float(2.6, 0.2)}>
-          <ellipse cx="284" cy="148" rx="36" ry="6" fill="#1b2330" opacity=".10" />
-          <g filter="url(#sh)" transform="rotate(-5 284 104)">
-            <rect x="252" y="74" width="66" height="62" rx="5" fill="url(#memo)" />
-            <rect x="262" y="90" width="46" height="4" rx="2" fill="#d4ab32" /><rect x="262" y="100" width="46" height="4" rx="2" fill="#d4ab32" /><rect x="262" y="110" width="32" height="4" rx="2" fill="#d4ab32" />
-          </g>
-          <g transform="rotate(-28 300 120)"><rect x="272" y="116" width="6" height="7" rx="2" fill="#ec6b6b" /><rect x="276" y="116" width="44" height="7" rx="2" fill="#f4a93a" /><polygon points="320,116 332,119.5 320,123" fill="#e8d3a0" /></g>
-          <text x="284" y="170" textAnchor="middle" fontSize="12" fontWeight="800" fill="#a07b1f">메모지</text>
-        </motion.g>
-        {/* 데이터 접근 스파크: 창고→서랍→메모지 */}
-        <motion.circle r="5" fill="#1B5CFF" animate={{ cx: [82, 177, 284, 284], cy: [118, 112, 100, 100], opacity: [0, 1, 1, 0] }} transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut', times: [0, 0.45, 0.85, 1] }} />
-      </svg>
-    </div>
-  )
-}
-
 function StepSituation({ c, onReady }: { c: Concept; onReady: () => void }) {
   useEffect(() => { onReady(); speak(c.situation!.lead) }, [])
   return (
     <div>
-      {c.id === 'mem' ? <MemScene /> : <GenericScene c={c} />}
+      <GenericScene c={c} />
       <p className="mt-5 text-[17px] leading-[1.7] text-slate-700">{html(c.situation!.lead)}</p>
       <div className="mt-4 flex gap-2.5 rounded-2xl p-4 bg-[#eef4ff] text-[#2a4a86] text-[14.5px] leading-relaxed"><span>💡</span><span>{c.situation!.note}</span></div>
     </div>
