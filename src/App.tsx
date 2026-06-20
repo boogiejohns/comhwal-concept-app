@@ -11,6 +11,10 @@ const Trash = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" str
 const Link = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" /></svg>
 const Folder = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.2h9A1.5 1.5 0 0 1 21 9.7v8.8A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5V7.5Z" /></svg>
 const Clip = () => <svg viewBox="0 0 24 24" fill="none" className="w-7 h-7" stroke={BRAND} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="8" y="2.5" width="8" height="4" rx="1.3" /><path d="M16 4.5h2A1.5 1.5 0 0 1 19.5 6v13A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5h2" /><path d="M8.5 11h7M8.5 15h4.5" /></svg>
+/* 인라인 피드백 아이콘 (이모지 대체, currentColor 상속) */
+const IcoBulb = () => <svg viewBox="0 0 24 24" fill="none" className="w-[19px] h-[19px] shrink-0 mt-px" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3Z" /></svg>
+const IcoCheck = () => <svg viewBox="0 0 24 24" fill="none" className="w-[19px] h-[19px] shrink-0 mt-px" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+const IcoChat = () => <svg viewBox="0 0 24 24" fill="none" className="w-[19px] h-[19px] shrink-0 mt-px" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z" /><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" /></svg>
 
 /* ---------- data ---------- */
 const STEPS = ['상황 제시', '직관 형성', '구조 시각화', '용어 매핑', '시험 연결']
@@ -200,7 +204,7 @@ function StepSituation({ c, onReady }: { c: Concept; onReady: () => void }) {
     <div>
       <GenericScene c={c} />
       <p className="mt-5 text-[17px] leading-[1.7] text-slate-700">{html(c.situation!.lead)}</p>
-      <div className="mt-4 flex gap-2.5 rounded-2xl p-4 bg-[#eef4ff] text-[#2a4a86] text-[14.5px] leading-relaxed"><span>💡</span><span>{c.situation!.note}</span></div>
+      <div className="mt-4 flex items-start gap-2.5 rounded-2xl p-4 bg-[#eef4ff] border border-[#dbe7ff] text-[#2a4a86] text-[14.5px] leading-relaxed"><IcoBulb /><span>{c.situation!.note}</span></div>
     </div>
   )
 }
@@ -232,7 +236,7 @@ function StepIntuition({ c, onReady }: { c: Concept; onReady: () => void }) {
           )
         })}
       </div>
-      {picked !== null && <div className="mt-4 flex gap-2.5 rounded-2xl p-4 bg-[#e9f9ef] text-[#0f7a38] text-[15px] font-semibold leading-relaxed"><span>✅</span><span>{s.reward}</span></div>}
+      {picked !== null && <div className="mt-4 flex items-start gap-2.5 rounded-2xl p-4 bg-[#e9f9ef] border border-[#c8efd6] text-[#0f7a38] text-[15px] font-semibold leading-relaxed"><IcoCheck /><span>{s.reward}</span></div>}
     </div>
   )
 }
@@ -291,7 +295,7 @@ function StepMapping({ c, onReady }: { c: Concept; onReady: () => void }) {
             style={{ borderColor: BRAND, color: '#1f4fd0', background: on ? '#dbe7ff' : '#fff', boxShadow: '0 3px 0 #c3d4ff', outline: on ? `3px solid #bcd0ff` : 'none' }}>{t}</button>
         })}
       </div>
-      {placed.every(Boolean) && <div className="mt-5 flex gap-2.5 rounded-2xl p-4 bg-[#eef4ff] text-[#23478f] text-[15px] font-semibold"><span>✅</span><span>이미 이해한 구조 위에 진짜 용어를 붙였어요!</span></div>}
+      {placed.every(Boolean) && <div className="mt-5 flex items-start gap-2.5 rounded-2xl p-4 bg-[#eef4ff] border border-[#dbe7ff] text-[#23478f] text-[15px] font-semibold"><IcoCheck /><span>이미 이해한 구조 위에 진짜 용어를 붙였어요!</span></div>}
     </div>
   )
 }
@@ -325,8 +329,8 @@ function StepExam({ c, onReady }: { c: Concept; onReady: () => void }) {
           )
         })}
       </div>
-      {isRight && <div className="mt-4 flex gap-2.5 rounded-2xl p-4 bg-[#e4f4f2] text-[#0a6b62] text-[15px] font-semibold leading-relaxed"><span>🎯</span><span>{s.right}</span></div>}
-      {answered && !isRight && <div className="mt-4 flex gap-2.5 rounded-2xl p-4 bg-[#fdecec] text-[#c0392b] text-[15px] font-semibold leading-relaxed"><span>💬</span><span>{s.wrong}</span></div>}
+      {isRight && <div className="mt-4 flex items-start gap-2.5 rounded-2xl p-4 bg-[#e4f4f2] border border-[#bfe7e1] text-[#0a6b62] text-[15px] font-semibold leading-relaxed"><IcoCheck /><span>{s.right}</span></div>}
+      {answered && !isRight && <div className="mt-4 flex items-start gap-2.5 rounded-2xl p-4 bg-[#fdecec] border border-[#f7d4d4] text-[#c0392b] text-[15px] font-semibold leading-relaxed"><IcoChat /><span>{s.wrong}</span></div>}
     </div>
   )
 }
@@ -340,7 +344,19 @@ function Done({ c, onHome }: { c: Concept; onHome: () => void }) {
   return (
     <main className="flex-1 grid place-items-center px-6 text-center">
       <div>
-        <motion.div initial={{ scale: 0, rotate: -25 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 13 }} className="text-[64px]">🎉</motion.div>
+        <motion.div initial={{ scale: 0, rotate: -25 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 13 }} className="mx-auto w-28 h-28">
+          <svg viewBox="0 0 112 112" className="w-full h-full">
+            <circle cx="56" cy="56" r="40" fill={BRAND} />
+            <circle cx="56" cy="56" r="40" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2" />
+            <path d="M38 57 L51 70 L76 42" fill="none" stroke="#fff" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round" />
+            <g stroke="none">
+              <path d="M20 30 l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8Z" fill="#f59e0b" />
+              <path d="M90 24 l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z" fill="#16a34a" />
+              <circle cx="94" cy="74" r="3.4" fill="#6366f1" />
+              <circle cx="18" cy="78" r="3" fill="#ef4444" />
+            </g>
+          </svg>
+        </motion.div>
         <h2 className="text-[23px] font-extrabold mt-2">{c.title} 완료!</h2>
         <p className="text-slate-400 mt-1">구조로 이해하고 용어까지 붙였어요.</p>
         <div className="mt-6 rounded-2xl p-4 bg-[#eef4ff] text-[#23478f] text-[14.5px] leading-relaxed text-left"><b>핵심 한 줄</b><br />{c.recap}</div>
