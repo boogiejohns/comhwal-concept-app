@@ -50,7 +50,7 @@ export function speak(t: string) {
 
 /* ---------- 사용 분석 (개발자용 · 익명) ---------- */
 const AKEY = 'cbt_analytics'
-export const ANALYTICS_ENDPOINT = '' /* ← 서버 URL 넣으면 모든 사용자 이벤트 자동 수집(여러 기기 집계). 비우면 기기별 저장. */
+export const ANALYTICS_ENDPOINT: string = '' /* ← 서버 URL 넣으면 모든 사용자 이벤트 자동 수집(여러 기기 집계). 비우면 기기별 저장. */
 type Ev = { t: number; s: string; e: string; [k: string]: unknown }
 function devId() { try { let id = localStorage.getItem('cbt_dev'); if (!id) { id = 'u' + Math.random().toString(36).slice(2, 10); localStorage.setItem('cbt_dev', id) } return id } catch { return 'u0' } }
 let _ev: Ev[] | null = null
@@ -69,6 +69,15 @@ export function track(e: string, data?: Record<string, unknown>) {
   } catch { /* */ }
 }
 export function getEvents(): Ev[] { return load() }
+export function hasRemote(): boolean { return !!ANALYTICS_ENDPOINT }
+export async function fetchRemoteEvents(): Promise<Ev[]> {
+  if (!ANALYTICS_ENDPOINT) throw new Error('ANALYTICS_ENDPOINT가 설정되지 않았어요')
+  const url = ANALYTICS_ENDPOINT + (ANALYTICS_ENDPOINT.includes('?') ? '&' : '?') + 'mode=events'
+  const r = await fetch(url)
+  if (!r.ok) throw new Error('서버 응답 오류 ' + r.status)
+  const j = await r.json()
+  return Array.isArray(j) ? j : (j.events || [])
+}
 export function clearEvents() { _ev = []; try { localStorage.setItem(AKEY, '[]') } catch { /* */ } }
 export function activeMsTotal() { let t = liveActive(); load().forEach((e) => { if (e.e === 'session_end') t += (e.ms as number) || 0 }); return t }
 

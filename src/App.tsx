@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import confetti from 'canvas-confetti'
-import { speak, track, loadSettings, saveSettings, applySettings, getEvents, clearEvents, activeMsTotal, type Settings } from './lib/app'
+import { speak, track, loadSettings, saveSettings, applySettings, getEvents, clearEvents, activeMsTotal, fetchRemoteEvents, hasRemote, type Settings } from './lib/app'
 
 const BRAND = '#1B5CFF'
 
@@ -153,16 +153,19 @@ function Home({ onPick }: { onPick: (c: Concept) => void }) {
   )
 }
 
-function Levels({ levels, terms }: { levels: { label: string; sub: string }[]; terms?: (string | null)[] }) {
+function Levels({ levels, terms, annotate }: { levels: { label: string; sub: string }[]; terms?: (string | null)[]; annotate?: (string | null | undefined)[] }) {
   const shades = ['#1B5CFF', '#4f7dff', '#86a6ff', '#bcccff']
   return (
     <div className="mt-4 flex flex-col gap-2.5">
       {levels.map((lv, i) => (
         <motion.div key={i} initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.12, type: 'spring', stiffness: 280, damping: 22 }} className="flex items-center gap-3" style={{ width: `${64 + i * 12}%` }}>
           <div className="flex-1 rounded-2xl px-4 py-3 text-white flex items-center gap-3 shadow-sm" style={{ background: shades[i] }}>
-            <span className="w-6 h-6 rounded-full bg-white/25 grid place-items-center text-[12px] font-extrabold">{i + 1}</span>
-            <span className="font-extrabold text-[15px]">{terms && terms[i] ? terms[i] : lv.label}</span>
-            <span className="ml-auto text-[11px] font-semibold text-white/85">{lv.sub}</span>
+            <span className="w-6 h-6 rounded-full bg-white/25 grid place-items-center text-[12px] font-extrabold shrink-0">{i + 1}</span>
+            <div className="min-w-0">
+              <div className="font-extrabold text-[15px] leading-tight">{terms && terms[i] ? terms[i] : lv.label}</div>
+              {annotate && annotate[i] && <div className="text-[11.5px] font-semibold text-white/90 leading-tight mt-0.5">→ {annotate[i]}</div>}
+            </div>
+            <span className="ml-auto text-[11px] font-semibold text-white/85 shrink-0">{lv.sub}</span>
           </div>
         </motion.div>
       ))}
@@ -335,12 +338,14 @@ function StepIntuition({ c, onReady }: { c: Concept; onReady: () => void }) {
 
 function StepStructure({ c, onReady }: { c: Concept; onReady: () => void }) {
   const s = c.structure!
+  const annotate = s.levels.map((lv) => c.mapping?.pairs.find((p) => p.i === lv.label)?.term)
   useEffect(() => { speak(s.lead + '. ' + s.cap); const t = setTimeout(onReady, 1500); return () => clearTimeout(t) }, [])
   return (
     <div>
       <p className="text-[17px] leading-[1.7] text-slate-700">{html(s.lead)}</p>
-      <Levels levels={s.levels} />
-      <p className="mt-4 text-center text-[12.5px] font-semibold text-slate-400">{s.cap}</p>
+      <Levels levels={s.levels} annotate={annotate} />
+      <p className="mt-2.5 text-center text-[12px] font-semibold text-slate-400">화살표(→) 옆이 실제 시험 용어예요</p>
+      <p className="mt-3 text-center text-[12.5px] font-semibold text-slate-400">{s.cap}</p>
     </div>
   )
 }
@@ -495,31 +500,43 @@ function SettingsScreen({ s, set, onBack }: { s: Settings; set: (s: Settings) =>
 }
 
 function DevDash({ onBack }: { onBack: () => void }) {
-  const ev = getEvents()
+  const [remote, setRemote] = useState<ReturnType<typeof getEvents> | null>(null)
+  const [busy, setBusy] = useState(false)
+  const isRemote = remote !== null
+  const ev = remote ?? getEvents()
   const sess = new Set(ev.map((e) => e.s)).size
+  const users = new Set(ev.map((e) => (e as Record<string, unknown>).u as string).filter(Boolean)).size
   const opens: Record<string, number> = {}; const completes = ev.filter((e) => e.e === 'concept_complete').length
   ev.forEach((e) => { if (e.e === 'concept_open') { const k = (e.title as string) || (e.c as string) || '?'; opens[k] = (opens[k] || 0) + 1 } })
   const stepViews = [0, 0, 0, 0, 0]; ev.forEach((e) => { if (e.e === 'step_view' && typeof e.step === 'number') stepViews[e.step]++ })
+  const totalMs = isRemote ? ev.reduce((t, e) => t + (e.e === 'session_end' ? ((e.ms as number) || 0) : 0), 0) : activeMsTotal()
   const fmt = (ms: number) => { const s = Math.round(ms / 1000); return s < 60 ? s + '초' : Math.floor(s / 60) + '분 ' + (s % 60) + '초' }
   const exp = () => { const b = new Blob([JSON.stringify(ev, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'analytics.json'; a.click() }
+  const loadRemote = async () => { setBusy(true); try { setRemote(await fetchRemoteEvents()) } catch (err) { alert('불러오기 실패: ' + (err as Error).message) } finally { setBusy(false) } }
   const maxOpen = Math.max(1, ...Object.values(opens)), maxSv = Math.max(1, ...stepViews)
   const bar = (n: number, max: number) => <div className="flex-1 h-2 rounded bg-slate-700"><div className="h-2 rounded bg-indigo-400" style={{ width: Math.max(4, Math.round((n / max) * 100)) + '%' }} /></div>
   return (
     <div className="flex-1 overflow-y-auto bg-[#0f1422] text-slate-200">
       <div className="sticky top-0 bg-[#0f1422] px-4 py-3 flex items-center gap-2 border-b border-slate-700">
-        <b className="text-[15px]">📊 개발자 분석</b><span className="text-[11px] text-slate-500">사용자 비공개</span>
+        <b className="text-[15px]">개발자 분석</b>
+        <span className={`text-[10.5px] font-bold rounded-full px-2 py-0.5 ${isRemote ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}`}>{isRemote ? '전체 사용자' : '이 기기'}</span>
         <button onClick={onBack} className="ml-auto text-[13px] font-bold bg-slate-700 rounded-lg px-3 py-1.5">닫기</button>
       </div>
       <div className="p-4 space-y-5 text-[13px]">
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={loadRemote} disabled={busy} className="bg-emerald-600 disabled:opacity-50 rounded-lg py-2.5 font-bold">{busy ? '불러오는 중…' : '전체 사용자 불러오기'}</button>
+          <button onClick={() => setRemote(null)} className="bg-slate-700 rounded-lg py-2.5 font-bold">이 기기만 보기</button>
+        </div>
+        {!hasRemote() && <p className="text-amber-400/90 text-[12px] leading-relaxed">※ 아직 수집 서버(ANALYTICS_ENDPOINT)가 설정되지 않아 ‘전체 사용자’는 비어 있어요. 구글 시트 연동 주소를 넣으면 다른 기기 사용 기록까지 모여요.</p>}
         <div className="grid grid-cols-4 gap-2">
-          {([['세션', String(sess)], ['사용시간', fmt(activeMsTotal())], ['완료', String(completes)], ['이벤트', String(ev.length)]] as [string, string][]).map(([l, v]) => (
+          {([['사용자', isRemote ? String(users) : '—'], ['세션', String(sess)], ['사용시간', fmt(totalMs)], ['완료', String(completes)]] as [string, string][]).map(([l, v]) => (
             <div key={l} className="bg-[#161d2e] rounded-xl p-2.5"><div className="text-[16px] font-extrabold">{v}</div><div className="text-[10.5px] text-slate-500">{l}</div></div>
           ))}
         </div>
         <div><div className="text-slate-400 font-bold mb-2">가장 많이 본 개념</div>{Object.keys(opens).length ? Object.entries(opens).sort((a, b) => b[1] - a[1]).map(([k, v]) => <div key={k} className="flex items-center gap-2 py-1"><span className="w-24 shrink-0 truncate">{k}</span>{bar(v, maxOpen)}<span className="w-5 text-right">{v}</span></div>) : <div className="text-slate-600">아직 없음</div>}</div>
         <div><div className="text-slate-400 font-bold mb-2">단계별 조회</div>{STEPS.map((st, i) => <div key={i} className="flex items-center gap-2 py-1"><span className="w-24 shrink-0">{i + 1}. {st}</span>{bar(stepViews[i], maxSv)}<span className="w-5 text-right">{stepViews[i]}</span></div>)}</div>
-        <div className="flex gap-2"><button onClick={exp} className="flex-1 bg-indigo-500 rounded-lg py-2.5 font-bold">JSON 내보내기</button><button onClick={() => { if (confirm('이 기기 분석 데이터를 지울까요?')) { clearEvents(); onBack() } }} className="flex-1 bg-slate-700 rounded-lg py-2.5 font-bold">초기화</button></div>
-        <p className="text-slate-500 leading-relaxed">이 기기 기록만 표시. 여러 사용자 집계는 코드의 <b className="text-slate-300">ANALYTICS_ENDPOINT</b>에 서버 URL을 넣으면 자동 전송돼요(익명).</p>
+        <div className="flex gap-2"><button onClick={exp} className="flex-1 bg-indigo-500 rounded-lg py-2.5 font-bold">JSON 내보내기</button><button onClick={() => { if (confirm('이 기기 분석 데이터를 지울까요?')) { clearEvents(); onBack() } }} className="flex-1 bg-slate-700 rounded-lg py-2.5 font-bold">이 기기 초기화</button></div>
+        <p className="text-slate-500 leading-relaxed">전체 사용자 집계는 코드의 <b className="text-slate-300">ANALYTICS_ENDPOINT</b>에 구글 시트(Apps Script) 주소를 넣으면 자동으로 모여요(익명).</p>
       </div>
     </div>
   )
