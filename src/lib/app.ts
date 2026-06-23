@@ -50,7 +50,8 @@ export function speak(t: string) {
 
 /* ---------- 사용 분석 (개발자용 · 익명) ---------- */
 const AKEY = 'cbt_analytics'
-export const ANALYTICS_ENDPOINT: string = '' /* ← 서버 URL 넣으면 모든 사용자 이벤트 자동 수집(여러 기기 집계). 비우면 기기별 저장. */
+/* 무가입 수집 서버(ntfy.sh) — 모든 사용자 이벤트가 이 토픽에 익명으로 모임(보존 ~12h). 내부 테스트용. */
+export const ANALYTICS_ENDPOINT: string = 'https://ntfy.sh/comhwal2-stats-9q4w7z'
 type Ev = { t: number; s: string; e: string; [k: string]: unknown }
 function devId() { try { let id = localStorage.getItem('cbt_dev'); if (!id) { id = 'u' + Math.random().toString(36).slice(2, 10); localStorage.setItem('cbt_dev', id) } return id } catch { return 'u0' } }
 let _ev: Ev[] | null = null
@@ -71,12 +72,19 @@ export function track(e: string, data?: Record<string, unknown>) {
 export function getEvents(): Ev[] { return load() }
 export function hasRemote(): boolean { return !!ANALYTICS_ENDPOINT }
 export async function fetchRemoteEvents(): Promise<Ev[]> {
-  if (!ANALYTICS_ENDPOINT) throw new Error('ANALYTICS_ENDPOINT가 설정되지 않았어요')
-  const url = ANALYTICS_ENDPOINT + (ANALYTICS_ENDPOINT.includes('?') ? '&' : '?') + 'mode=events'
-  const r = await fetch(url)
+  if (!ANALYTICS_ENDPOINT) throw new Error('수집 서버가 설정되지 않았어요')
+  const r = await fetch(ANALYTICS_ENDPOINT + '/json?poll=1&since=all')
   if (!r.ok) throw new Error('서버 응답 오류 ' + r.status)
-  const j = await r.json()
-  return Array.isArray(j) ? j : (j.events || [])
+  const text = await r.text()
+  const out: Ev[] = []
+  text.split('\n').forEach((line) => {
+    if (!line.trim()) return
+    try {
+      const m = JSON.parse(line) as { event?: string; message?: string }
+      if (m.event === 'message' && m.message) { const ev = JSON.parse(m.message) as Ev; if (ev && ev.e) out.push(ev) }
+    } catch { /* skip */ }
+  })
+  return out
 }
 export function clearEvents() { _ev = []; try { localStorage.setItem(AKEY, '[]') } catch { /* */ } }
 export function activeMsTotal() { let t = liveActive(); load().forEach((e) => { if (e.e === 'session_end') t += (e.ms as number) || 0 }); return t }
